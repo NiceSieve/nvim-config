@@ -21,7 +21,6 @@ return {
 				},
 				mini = { enabled = true },
 				neogit = true,
-				noice = true,
 				ufo = true,
 				snacks = { enabled = true },
 				which_key = true,
@@ -33,8 +32,7 @@ return {
 					BlinkCmpMenuBorder = { fg = colors.mauve, bg = colors.base },
 					FloatBorder = { fg = colors.mauve, bg = colors.base },
 					NormalFloat = { bg = colors.base },
-					NoiceCmdlinePopupBorder = { fg = colors.mauve },
-					NoiceCmdlinePopupBorderSearch = { fg = colors.mauve },
+					MsgArea = { bg = colors.base },
 					UfoFoldedEllipsis = { fg = colors.mauve, bg = 'NONE' },
 				}
 			end
@@ -95,25 +93,42 @@ return {
 		} 
 	},
 	{
-		"folke/noice.nvim",
+		"rachartier/tiny-cmdline.nvim",
 		event = "VeryLazy",
-		opts = {
-			lsp = {
-				-- override markdown rendering so that **cmp** and other plugins use **Treesitter**
-				override = {
-					["vim.lsp.util.convert_input_to_markdown_lines"] = true,
-					["vim.lsp.util.stylize_markdown"] = true,
-					["cmp.entry.get_documentation"] = true, -- requires hrsh7th/nvim-cmp
-				},
-			},
-			presets = {
-				command_palette = true,
-			},
-		},
-		dependencies = {
-			-- if you lazy-load any plugin below, make sure to add proper `module="..."` entries
-			"MunifTanjim/nui.nvim",
-		}
+		init = function()
+			vim.o.cmdheight = 0
+		end,
+		config = function()
+			require("vim._core.ui2").enable({})
+			require("tiny-cmdline").setup({
+				highlighter = true,
+				on_reposition = require("tiny-cmdline").adapters.blink,
+				native_types = {},
+				position = { y = "10%" },
+			})
+
+			vim.api.nvim_create_autocmd("User", {
+				pattern = "BlinkCmpMenuPositionUpdate",
+				callback = function()
+					if vim.fn.mode() ~= "c" then
+						return
+					end
+
+					local ok_ui2, ui2 = pcall(require, "vim._core.ui2")
+					local cmd_win = ok_ui2 and ui2.wins and ui2.wins.cmd
+					if not cmd_win or not vim.api.nvim_win_is_valid(cmd_win) then
+						return
+					end
+					local cmd_cfg = vim.api.nvim_win_get_config(cmd_win)
+
+					local ok_menu, menu = pcall(require, "blink.cmp.completion.windows.menu")
+					if ok_menu and menu.win and menu.win:is_open() then
+						pcall(function() menu.win:set_width(cmd_cfg.width) end)
+						pcall(function() menu.win:set_win_config({relative="editor", row=vim.g.ui_cmdline_pos[1], col=cmd_cfg.col}) end)
+					end
+				end,
+			})
+		end,
 	},
 	{
 		'stevearc/oil.nvim',
@@ -125,5 +140,5 @@ return {
 		},
 		dependencies = { "nvim-mini/mini.icons" }, -- use if you prefer nvim-web-devicons
 		lazy = false,
-},
+	},
 }
