@@ -1,5 +1,7 @@
 return {
 	'saghen/blink.cmp',
+	version = '1.*',
+	event = 'VeryLazy',
 	-- optional: provides snippets for the snippet source
 	dependencies = {
 		'erooke/blink-cmp-latex',
@@ -16,10 +18,11 @@ return {
 		-- end
 		-- },
 	},
+	init = function()
+		vim.o.completeopt = ""
+		vim.o.wildmenu = false
+	end,
 	opts = {
-		keymap = {
-			preset = 'enter',
-		},
 		completion = {
 			keyword = {
 				range = 'full',
@@ -27,25 +30,27 @@ return {
 			ghost_text = {
 				enabled = true
 			},
+			menu = {
+				auto_show = true,
+			},
 			list = {
 				selection = {
-					preselect = false,
+					preselect = true,
 					auto_insert = false,
 				},
 			},
 		},
 		cmdline = {
-			keymap = {
-				preset = 'inherit'
-			},
 			completion = {
-				ghost_text = { enabled = true },
+				ghost_text = {
+					enabled = true,
+				},
 				menu = {
 					auto_show = true,
 				},
 				list = {
 					selection = {
-						preselect = false,
+						preselect = true,
 						auto_insert = false,
 					},
 				},
@@ -72,6 +77,4 @@ return {
 			}
 		},
 	},
-	version = '1.*',
-	event = 'VeryLazy',
 }
