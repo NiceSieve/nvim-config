@@ -91,7 +91,15 @@ return {
 	},
 	{
 		'NeogitOrg/neogit',
-		opts={},
+		opts={
+			graph_style = "kitty",
+			signs = {
+				-- { CLOSED, OPENED }
+				hunk = { "", "" },
+				item = { "", "" },
+				section = { "", "" },
+			},
+		},
 		keys={{'<leader>gg', function() require('neogit').open() end}},
 		dependencies={
 			"nvim-lua/plenary.nvim",
